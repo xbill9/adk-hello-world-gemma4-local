@@ -1,5 +1,5 @@
-devto = https://dev.to/gde/the-adk-hello-world-on-gemma-4-from-a-4-gb-laptop-gpu-367i-temp-slug-872883
-medium = PENDING
+devto-gde = https://dev.to/gde/the-adk-hello-world-on-gemma-4-from-a-4-gb-laptop-gpu-5a4o
+medium = https://medium.com/@xbill999/the-adk-hello-world-on-gemma-4-from-a-4-gb-laptop-gpu-f5db84cc9808
 builder = PENDING
 substack = PENDING
 repo = https://github.com/xbill9/adk-hello-world-gemma4-local

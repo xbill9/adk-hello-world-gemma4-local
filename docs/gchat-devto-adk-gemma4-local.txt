@@ -1,0 +1,9 @@
+Gemma 4 E2B runs the ADK 2.x hello world agent right 199 times in 200 on a 4 GB laptop GPU, in 0.91 seconds per question at the median, with 1,755 MiB of the card in use. It gets there with two small additions to the agent: a retry when the model returns an empty turn, and a tool that computes the hours between two cities. The larger E4B fits the same card at 3,409 MiB and scores 186 of 200 with the same additions.
+
+The hello world is the weather and time agent from the ADK quickstart: two tools, get_current_time and get_weather, and an instruction. Here the model behind it is Gemma 4 on the laptop's own GPU instead of Gemini. llama.cpp serves the model with an OpenAI-compatible API and ADK reaches it through LiteLLM. No cloud account and no API key.
+
+This article provides a step by step deployment guide for the ADK 2.x hello world agent to a local 4 GB GPU, served by llama.cpp with Gemma 4 E2B and E4B. A 10-case eval, scored by code from ADK's own events, runs every setting 200 times.
+
+Dev.to is here: https://dev.to/gde/the-adk-hello-world-on-gemma-4-from-a-4-gb-laptop-gpu-5a4o
+
+Medium is here: https://medium.com/@xbill999/the-adk-hello-world-on-gemma-4-from-a-4-gb-laptop-gpu-f5db84cc9808
