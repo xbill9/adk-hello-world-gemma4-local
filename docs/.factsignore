@@ -1,0 +1,4 @@
+# summary.txt, e4b-retry: "weather answered without calling the tool: 12" over the weather case's 20 runs
+12 of 20
+# arithmetic, labelled in the text: e4b-retry-difftool 186 passed + 11 weather replies with no tool call and no weather (summary.txt)
+197 of 200

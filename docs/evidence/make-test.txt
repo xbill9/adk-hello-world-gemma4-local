@@ -1,0 +1,10 @@
+python3 -m unittest discover -s tests -v
+test_aliases_resolve (test_tools.Tools.test_aliases_resolve) ... ok
+test_difference_matches_offsets (test_tools.Tools.test_difference_matches_offsets) ... ok
+test_time_report (test_tools.Tools.test_time_report) ... ok
+test_weather_has_no_data (test_tools.Tools.test_weather_has_no_data) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.003s
+
+OK

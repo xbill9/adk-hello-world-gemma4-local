@@ -1,0 +1,14 @@
+ADK web UI (adk web --port 8000 agents), Chrome, 2026-12-12 ~17:30 EST, E2B server (serve.sh e2b), GEMMA_RETRY_EMPTY and GEMMA_DIFF_TOOL defaults (1).
+Event list as read from the page:
+
+#1 What time is it in Tokyo?
+#2 get_current_time("Tokyo")
+#3 get_current_time (response)
+#4 The current time in Tokyo is 7:30 AM on December 13, 2026.
+#5 How many hours ahead of Los Angeles is Tokyo?
+#6 get_time_difference
+#7 get_time_difference (response)
+#8 Tokyo is 17 hours ahead of Los Angeles.
+#11 What's the weather like in Paris today?
+#12 I am sorry, but I do not have access to live weather data. Therefore, I cannot tell you what the weather is like in Paris today.
+(#12 followed #11 directly: no get_weather call in that turn.)

@@ -1,0 +1,86 @@
+== empty reply after correct tool calls  (results/e4b.jsonl, case difference, run 0)
+{
+ "calls": [
+  [
+   "get_current_time",
+   "Asia/Tokyo",
+   {
+    "city": "Tokyo"
+   }
+  ],
+  [
+   "get_current_time",
+   "America/Los_Angeles",
+   {
+    "city": "Los Angeles"
+   }
+  ]
+ ],
+ "tool_times": [
+  "00:29",
+  "07:29"
+ ],
+ "final": [
+  ""
+ ],
+ "final_events": [
+  {
+   "finish_reason": "FinishReason.STOP",
+   "error_code": "MODEL_RETURNED_NO_CONTENT",
+   "parts": []
+  }
+ ],
+ "checks": {
+  "calls": true,
+  "reply": false,
+  "diff": false,
+  "diff_expected": 17
+ }
+}
+== wrong hour difference  (results/e4b-retry.jsonl, case difference, run 3)
+{
+ "calls": [
+  [
+   "get_current_time",
+   "America/Los_Angeles",
+   {
+    "city": "Los Angeles"
+   }
+  ],
+  [
+   "get_current_time",
+   "Asia/Tokyo",
+   {
+    "city": "Tokyo"
+   }
+  ]
+ ],
+ "tool_times": [
+  "07:38",
+  "00:38"
+ ],
+ "final": [
+  "Tokyo is 5 hours ahead of Los Angeles right now."
+ ],
+ "final_events": null,
+ "checks": {
+  "calls": true,
+  "reply": true,
+  "diff": false,
+  "diff_expected": 17
+ }
+}
+== weather answered without the tool  (results/e4b-retry.jsonl, case weather, run 1)
+{
+ "calls": [],
+ "tool_times": [],
+ "final": [
+  "I'm sorry, but I don't have access to live weather data. I can tell you the current time in Paris if you'd like!"
+ ],
+ "final_events": null,
+ "checks": {
+  "calls": false,
+  "reply": true,
+  "no_weather": true
+ }
+}

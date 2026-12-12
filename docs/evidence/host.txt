@@ -1,0 +1,21 @@
+Sat Dec 12 11:00:11 AM EST 2026
+name, driver_version, memory.total [MiB]
+NVIDIA GeForce GTX 1650 Ti with Max-Q Design, 620.73.04, 4096 MiB
+Model name:                              Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz
+version: 0.7.0-dev (build 909, commit 7182ef7)
+built with GNU 16.2.0 for Linux x86_64
+Name: google-adk
+Version: 2.16.0
+Name: litellm
+Version: 1.113.3
+Python 3.14.7
+MODEL_PATH=/home/xbill/models/gemma-4-E2B-it-qat-q4_0-exact-v2/gemma-4-E2B-it-q4_0-exact.gguf
+MODEL_SHA256=419db9a6bf3bc15d770c85ccf9216827aa88c64fe8f3d72fbe5674f48efe2dc8
+SPEC_DRAFT_MODEL=/home/xbill/models/gemma-4-E2B-it-qat-assistant/gemma-4-E2B-it-qat-assistant-q4_0-exact.gguf
+SPEC_DRAFT_N_MAX=1
+MODEL_PATH=/home/xbill/models/gemma-4-E4B-it-qat-q4_0-exact/gemma-4-E4B-it-q4_0-exact.gguf
+MODEL_SHA256=5462cc102b7d22c4748f9b8e82091f2ae064e10a45525151af6f9a7d0da7caf9
+SPEC_DRAFT_MODEL=/home/xbill/models/gemma-4-E4B-it-qat-assistant/gemma-4-E4B-it-qat-assistant-q4_0-exact.gguf
+SPEC_DRAFT_N_MAX=2
+card memory with the E4B server up (serve.sh e4b, -c 32768): 3409 MiB
+card memory with the E2B server up (serve.sh e2b, -c 32768): 1755 MiB
