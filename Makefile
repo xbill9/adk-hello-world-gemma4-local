@@ -28,10 +28,10 @@ stop:
 	-pkill -x llama-server
 
 run:
-	GEMMA_MODEL=gemma-4-$(M) adk run $(AGENTS)/hello_gemma
+	GEMMA_MODEL=gemma-4-$(M) python3 adk_cli.py run $(AGENTS)/hello_gemma
 
 web:
-	GEMMA_MODEL=gemma-4-$(M) adk web $(AGENTS)
+	GEMMA_MODEL=gemma-4-$(M) python3 adk_cli.py web $(AGENTS)
 
 eval:
 	mkdir -p results logs
@@ -44,7 +44,7 @@ report:
 	cd eval && python3 report.py
 
 lint:
-	ruff check agents eval tests
+	ruff check agents eval tests adk_cli.py
 	bash -n serve.sh
 
 format:
