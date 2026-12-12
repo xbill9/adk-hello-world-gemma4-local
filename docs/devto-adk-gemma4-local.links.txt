@@ -1,5 +1,6 @@
 devto-gde = https://dev.to/gde/the-adk-hello-world-on-gemma-4-from-a-4-gb-laptop-gpu-5a4o
 medium = https://medium.com/@xbill999/the-adk-hello-world-on-gemma-4-from-a-4-gb-laptop-gpu-f5db84cc9808
-builder = PENDING
-substack = PENDING
+builder = SKIP
+substack = https://xbill9.substack.com/p/the-adk-hello-world-on-gemma-4-from
+linkedin-article = https://www.linkedin.com/pulse/adk-hello-world-gemma-4-from-gb-laptop-gpu-william-mclean-zyhic/
 repo = https://github.com/xbill9/adk-hello-world-gemma4-local

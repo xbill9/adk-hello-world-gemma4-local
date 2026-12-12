@@ -9,8 +9,7 @@ What is in it:
 - ❌ Without the tool, E4B stated the right hour difference in 7 to 9 of 20 sessions and E2B in 17 to 19.
 - 🟢 With the tool, every stated difference was right.
 
-dev.to: https://dev.to/gde/the-adk-hello-world-on-gemma-4-from-a-4-gb-laptop-gpu-367i-temp-slug-872883
-AWS Builder Center: PENDING
-Medium: PENDING
-Substack: PENDING
+dev.to (Google Developer Experts): https://dev.to/gde/the-adk-hello-world-on-gemma-4-from-a-4-gb-laptop-gpu-5a4o
+Medium: https://medium.com/@xbill999/the-adk-hello-world-on-gemma-4-from-a-4-gb-laptop-gpu-f5db84cc9808
+Substack: https://xbill9.substack.com/p/the-adk-hello-world-on-gemma-4-from
 GitHub: https://github.com/xbill9/adk-hello-world-gemma4-local
