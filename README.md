@@ -31,7 +31,20 @@ Every count, failure kind and test is in [results/RESULTS.md](results/RESULTS.md
 
 #### Run It
 
-You need an NVIDIA GPU with 4 GB, llama.cpp built with CUDA, and the Gemma 4 QAT Q4_0 GGUFs with their drafters. `serve.sh` reads model paths from the [gemma4-dev](https://github.com/xbill9/gemma4-dev) 1650 Ti rigs' `tpu.env`; point it at your own files if you keep them elsewhere.
+You need an NVIDIA GPU with 4 GB, llama.cpp built with CUDA, and four GGUF files: Gemma 4's QAT Q4_0 checkpoints and their QAT drafters, converted to GGUF. These are the files every run here used, checked by SHA-256:
+
+| Role | Hugging Face repo | File | SHA-256 |
+| :--- | :--- | :--- | :--- |
+| E2B model | [xbill9/gemma-4-E2B-it-qat-q4_0-exact-gguf](https://huggingface.co/xbill9/gemma-4-E2B-it-qat-q4_0-exact-gguf) | `gemma-4-E2B-it-q4_0-exact.gguf` | `419db9a6bf3bc15d770c85ccf9216827aa88c64fe8f3d72fbe5674f48efe2dc8` |
+| E4B model | [xbill9/gemma-4-E4B-it-qat-q4_0-exact-gguf](https://huggingface.co/xbill9/gemma-4-E4B-it-qat-q4_0-exact-gguf) | `gemma-4-E4B-it-q4_0-exact.gguf` | `5462cc102b7d22c4748f9b8e82091f2ae064e10a45525151af6f9a7d0da7caf9` |
+| E2B drafter | [xbill9/gemma-4-E2B-it-qat-assistant-q4_0-exact-gguf](https://huggingface.co/xbill9/gemma-4-E2B-it-qat-assistant-q4_0-exact-gguf) | `gemma-4-E2B-it-qat-assistant-q4_0-exact.gguf` | `060f5a0158f8120d25137866b90e04e21cd0d2d23de1db7a9cc3b7f00e60bd11` |
+| E4B drafter | [xbill9/gemma-4-E4B-it-qat-assistant-q4_0-exact-gguf](https://huggingface.co/xbill9/gemma-4-E4B-it-qat-assistant-q4_0-exact-gguf) | `gemma-4-E4B-it-qat-assistant-q4_0-exact.gguf` | `dc965cb963e56b86fbc04db8efec83163886085e88514574650a57fa55a2ee24` |
+
+```bash
+hf download xbill9/gemma-4-E2B-it-qat-q4_0-exact-gguf --local-dir ~/models/gemma-4-E2B-it-qat-q4_0-exact-gguf
+```
+
+`serve.sh` reads model paths from the [gemma4-dev](https://github.com/xbill9/gemma4-dev) 1650 Ti rigs' `tpu.env`; point it at your own files if you keep them elsewhere.
 
 ```bash
 make install          # google-adk, litellm, scipy, ruff into the system python3
@@ -51,7 +64,7 @@ make web              # ADK web UI on localhost:8000
 
 #### How It Works
 
-- **`serve.sh`** starts `llama-server` with the model alias `gemma-4-e2b` or `gemma-4-e4b`, a 32,768-token context, Gemma 4's sampling settings as server defaults, thinking off, and Google's QAT drafter (1 drafted token for E2B, 2 for E4B).
+- **`serve.sh`** starts `llama-server` with the model alias `gemma-4-e2b` or `gemma-4-e4b`, a 32,768-token context, Gemma 4's sampling settings as server defaults, thinking off, and the QAT drafter for that model from the table above (1 drafted token for E2B, 2 for E4B).
 - **`agents/hello_gemma/agent.py`** is the hello world's agent with `model=` set to a LiteLLM model `openai/gemma-4-e2b` at `http://127.0.0.1:8080/v1`, plus two additions, each switchable by an environment variable:
   - `GEMMA_RETRY_EMPTY=1` (default): a `LiteLlm` subclass asks again, up to twice, when a turn has no text and no tool call.
   - `GEMMA_DIFF_TOOL=1` (default): adds `get_time_difference(city_a, city_b)`, computed from the two time zones.
