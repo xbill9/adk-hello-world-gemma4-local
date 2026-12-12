@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.11" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>The ADK Hello World on Gemma 4, From a 4 GB Laptop GPU</title>
+  <meta name="description" content="The ADK 2.x hello world agent on Gemma 4 E2B and E4B, served by llama.cpp on a 4 GB GTX 1650 Ti and scored by code over 200 sessions per setting. E2B answers right 199 times in 200 with two small additions: a retry for empty turns and a tool for time differences." />
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+    body{font-family:-apple-system,'Segoe UI',Roboto,'Liberation Sans',Arial,sans-serif;
+         font-size:18px;line-height:1.58;max-width:42em;color:#242424;}
+    h1,h2,h3,h4{font-weight:700;line-height:1.25;margin-top:1.8em;}
+    h4{font-size:1.25em;}
+    img{max-width:100%;height:auto;display:block;margin:1.6em 0;}
+    pre{background:#f7f7f7;border:1px solid #e6e6e6;border-radius:4px;
+        padding:12px 14px;overflow-x:auto;font-size:14px;line-height:1.45;}
+    code{font-family:'Liberation Mono',Menlo,Consolas,monospace;}
+    :not(pre)>code{background:#f2f2f2;padding:1px 5px;border-radius:3px;font-size:.9em;}
+    blockquote{border-left:3px solid #ddd;margin-left:0;padding-left:1em;color:#555;}
+    hr{border:0;border-top:1px solid #e6e6e6;margin:2.4em 0;}
+  </style>
+</head>
+<body>
+<p>Gemma 4 E2B runs the ADK 2.x hello world agent right 199 times in 200
+on a 4 GB laptop GPU, in 0.91 seconds per question at the median, with
+1,755 MiB of the card in use. It gets there with two small additions to
+the agent: a retry when the model returns an empty turn, and a tool that
+computes the hours between two cities. The larger E4B fits the same card
+at 3,409 MiB and scores 186 of 200 with the same additions.</p>
+<figure><img src="https://raw.githubusercontent.com/xbill9/adk-hello-world-gemma4-local/main/docs/medium/img/devto-cover.0a028b5e.jpg" alt="The ADK Hello World on Gemma 4, From a 4 GB Laptop GPU" /></figure>
+<p>The hello world is the weather and time agent from the ADK
+quickstart: two tools, <code>get_current_time</code> and
+<code>get_weather</code>, and an instruction. Here the model behind it
+is Gemma 4 on the laptop's own GPU instead of Gemini. llama.cpp serves
+the model with an OpenAI-compatible API and ADK reaches it through
+LiteLLM. No cloud account and no API key.</p>
+<p>This article provides a step by step deployment guide for the ADK 2.x
+hello world agent to a local 4 GB GPU, served by llama.cpp with Gemma 4
+E2B and E4B. A 10-case eval, scored by code from ADK's own events, runs
+every setting 200 times.</p>
+<p><a
+href="https://github.com/xbill9/adk-hello-world-gemma4-local">https://github.com/xbill9/adk-hello-world-gemma4-local</a></p>
+<hr />
+<h4 id="the-findings">The Findings</h4>
+<p><strong>E2B answers right 199 times in 200</strong> with a retry for
+empty turns and a <code>get_time_difference</code> tool. E4B reaches 186
+of 200 with the same two additions, and E2B scores higher in every
+setting.</p>
+<p><strong>The commonest failure is an empty reply after correct tool
+calls.</strong> At Gemma 4's sampling settings the model sometimes ends
+its turn straight after reading the tool results, with no text. E2B did
+it in 6 of 200 sessions and E4B in 20. Asking again, up to twice,
+brought E2B to 0 in both settings that use it, and E4B to 0 and 2.</p>
+<p><strong>Arithmetic belongs in a tool.</strong> Asked how many hours
+Tokyo is ahead of Los Angeles, E4B called both clocks and then answered
+5 in 7 of 20 sessions; the answer is 17. With
+<code>get_time_difference</code> offered, both models stated 17 every
+time they answered.</p>
+<p><strong>E4B often answers weather questions without calling the
+weather tool.</strong> The instruction says the tool has no live data,
+and E4B tells the user so directly in 7 to 12 of 20 sessions. The eval
+counts that as a fail because the case requires the call; none of those
+replies gives any weather.</p>
+<p><strong>What to do with it.</strong></p>
+<ul>
+<li>🟢 Serve E2B. It scores higher, answers in 0.91 s against 1.51 s,
+and uses 1,755 MiB of the 4,096 MiB card.</li>
+<li>🟢 Retry a turn that comes back with no text and no tool call. It is
+one small subclass of ADK's <code>LiteLlm</code>.</li>
+<li>🟢 Put any arithmetic the agent needs into a tool.</li>
+<li>⚠️ With E4B, expect weather questions answered from the instruction
+alone about half the time.</li>
+</ul>
+<hr />
+<h4 id="at-this-point-you-should-have">At This Point You Should
+Have…</h4>
+<ul>
+<li>An NVIDIA GPU with 4 GB, here a GTX 1650 Ti Max-Q, and a CUDA
+driver</li>
+<li>llama.cpp built with CUDA (<code>-DGGML_CUDA=ON</code>)</li>
+<li><code>python3</code> with <code>google-adk</code> 2.16.0 or later
+and <code>litellm</code> 1.113.3 or later</li>
+<li>The four GGUF files from Step 2, on Hugging Face</li>
+<li>A clone of <a
+href="https://github.com/xbill9/adk-hello-world-gemma4-local">adk-hello-world-gemma4-local</a></li>
+</ul>
+<hr />
+<h4 id="step-1--the-machine">Step 1 — The Machine</h4>
+<p>A laptop with a GTX 1650 Ti Max-Q and an i7-10750H. Every version
+recorded at run time:</p>
+<pre class="plaintext"><code>$ cat results/host.txt
+NVIDIA GeForce GTX 1650 Ti with Max-Q Design, 620.73.04, 4096 MiB
+Model name:                              Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz
+version: 0.7.0-dev (build 909, commit 7182ef7)
+Name: google-adk
+Version: 2.16.0
+Name: litellm
+Version: 1.113.3
+Python 3.14.7</code></pre>
+<hr />
+<h4 id="step-2--the-model-files">Step 2 — The Model Files</h4>
+<p>Gemma 4's QAT Q4_0 checkpoints and their QAT drafters, converted to
+GGUF, are on Hugging Face. These are the exact files every run here
+used:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/adk-hello-world-gemma4-local/main/docs/medium/img/devto-adk-gemma4-local-table-1.png"
+alt="Table: Role, Hugging Face repo, SHA-256" /></p>
+<pre class="bash"><code>hf download xbill9/gemma-4-E2B-it-qat-q4_0-exact-gguf --local-dir ~/models/gemma-4-E2B-it-qat-q4_0-exact-gguf</code></pre>
+<p>Check the download against the hash Hugging Face publishes:</p>
+<pre class="plaintext"><code>$ sha256sum gemma-4-E2B-it-q4_0-exact.gguf
+419db9a6bf3bc15d770c85ccf9216827aa88c64fe8f3d72fbe5674f48efe2dc8  gemma-4-E2B-it-q4_0-exact.gguf</code></pre>
+<p>The repository README lists all four full hashes.</p>
+<hr />
+<h4 id="step-3--serving-with-llamacpp">Step 3 — Serving With
+llama.cpp</h4>
+<p><code>serve.sh</code> starts <code>llama-server</code> on port 8080
+with a model alias ADK can name, Gemma 4's sampling settings as server
+defaults (temperature 1.0, top-k 64, top-p 0.95), thinking off, a
+32,768-token context and the drafter for speculative decoding:</p>
+<pre class="bash"><code>llama-server -m gemma-4-E2B-it-q4_0-exact.gguf --alias gemma-4-e2b \
+  --host 127.0.0.1 --port 8080 -ngl 99 -c 32768 -fa 1 --parallel 1 \
+  --jinja --reasoning off --temp 1.0 --top-k 64 --top-p 0.95 \
+  -md gemma-4-E2B-it-qat-assistant-q4_0-exact.gguf --spec-type draft-mtp -ngld all --spec-draft-n-max 1</code></pre>
+<p>E4B runs the same command with its own files and
+<code>--spec-draft-n-max 2</code>. <code>make serve</code> starts E2B
+and waits for <code>/health</code>; <code>make serve M=e4b</code> starts
+E4B. Card memory with each server up:</p>
+<pre class="plaintext"><code>card memory with the E4B server up (serve.sh e4b, -c 32768): 3409 MiB
+card memory with the E2B server up (serve.sh e2b, -c 32768): 1755 MiB</code></pre>
+<hr />
+<h4 id="step-4--pointing-adk-at-the-server">Step 4 — Pointing ADK at the
+Server</h4>
+<p>The agent is the hello world's, with <code>model=</code> set to a
+LiteLLM model. LiteLLM's <code>openai/</code> prefix sends the request
+to any OpenAI-compatible endpoint:</p>
+<pre class="python"><code>root_agent = Agent(
+    name=&quot;weather_time_agent&quot;,
+    model=RetryEmptyLiteLlm(
+        model=&quot;openai/&quot; + os.environ.get(&quot;GEMMA_MODEL&quot;, &quot;gemma-4-e2b&quot;),
+        api_base=os.environ.get(&quot;GEMMA_API&quot;, &quot;http://127.0.0.1:8080/v1&quot;),
+        api_key=&quot;local&quot;,  # llama-server checks no key; LiteLLM needs one set
+    ),
+    description=(&quot;Agent to answer questions about the time and weather in a city.&quot;),
+    instruction=(
+        &quot;You are a helpful agent who can answer questions about the current &quot;
+        &quot;time in supported cities. The weather tool does not have a live data &quot;
+        &quot;provider; clearly tell users when weather data is unavailable.&quot;
+    ),
+    tools=TOOLS,
+)</code></pre>
+<p><code>RetryEmptyLiteLlm</code> and the third tool in
+<code>TOOLS</code> are the two additions, covered in Steps 9 and 10.
+Each has an environment switch, so the plain hello world is one setting
+away: <code>GEMMA_RETRY_EMPTY=0 GEMMA_DIFF_TOOL=0</code>.</p>
+<hr />
+<h4 id="step-5--the-agent-in-the-adk-cli">Step 5 — The Agent in the ADK
+CLI</h4>
+<p>With the E2B server up:</p>
+<pre class="plaintext"><code>$ printf &#39;What time is it in Tokyo?\nHow many hours ahead of Los Angeles is Tokyo?\nexit\n&#39; | adk run agents/hello_gemma
+[weather_time_agent]: The current time in Tokyo is 07:32:56 JST (on December 13, 2026).
+[weather_time_agent]: Tokyo is 17 hours ahead of Los Angeles.</code></pre>
+<p>The laptop's clock read 17:32 EST, so both answers are right.</p>
+<hr />
+<h4 id="step-6--the-agent-in-the-adk-web-ui">Step 6 — The Agent in the
+ADK Web UI</h4>
+<p><code>make web</code> serves ADK's developer UI on
+<code>localhost:8000</code>. Three questions typed into it in Chrome,
+with the events the page listed:</p>
+<pre class="plaintext"><code>#1 What time is it in Tokyo?
+#2 get_current_time(&quot;Tokyo&quot;)
+#4 The current time in Tokyo is 7:30 AM on December 13, 2026.
+#5 How many hours ahead of Los Angeles is Tokyo?
+#6 get_time_difference
+#8 Tokyo is 17 hours ahead of Los Angeles.
+#11 What&#39;s the weather like in Paris today?
+#12 I am sorry, but I do not have access to live weather data. Therefore, I cannot tell you what the weather is like in Paris today.</code></pre>
+<p>The weather answer came without a <code>get_weather</code> call. That
+is the miss the eval in Step 7 counts, here from E2B in a session that
+already held two turns.</p>
+<hr />
+<h4 id="step-7--the-eval">Step 7 — The Eval</h4>
+<p><code>eval/run_eval.py</code> runs ten questions as ADK sessions
+through ADK's <code>Runner</code>, 20 times each, and scores every
+session by code from the events ADK records: which tools were called and
+for which city, whether the reply repeats the time the tool returned,
+gives no weather, invents no time for an unknown city, and states the
+right hour difference.</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/adk-hello-world-gemma4-local/main/docs/medium/img/devto-adk-gemma4-local-table-2.png"
+alt="Table: Case, Asks, Must call" /></p>
+<pre class="bash"><code>make eval M=e2b       # 200 sessions into results/e2b.jsonl
+make summary          # pass counts and failure kinds</code></pre>
+<p>The city a tool was called with is resolved through the agent's own
+<code>resolve_timezone</code>, so "NYC", "New York" and
+"America/New_York" all count as the same city.</p>
+<hr />
+<h4 id="step-8--the-hello-world-as-written">Step 8 — The Hello World As
+Written</h4>
+<p>Both models, the agent exactly as the hello world defines it, two
+tools:</p>
+<pre class="plaintext"><code>== e2b: 190 of 200 passed, median 0.95 s per case
+   failures: empty reply after tool calls 6, no tool call 1, wrong hour difference 3
+== e4b: 162 of 200 passed, median 1.53 s per case
+   failures: empty reply after tool calls 20, no tool call 8, wrong hour difference 9, tool-call markup in the reply 1</code></pre>
+<p>The largest group is the empty reply. A session from E4B on the
+difference case: both tools called with the right cities, both times
+returned, then a final turn with nothing in it:</p>
+<pre class="plaintext"><code>&quot;calls&quot;: [[&quot;get_current_time&quot;, &quot;Asia/Tokyo&quot;], [&quot;get_current_time&quot;, &quot;America/Los_Angeles&quot;]],
+&quot;tool_times&quot;: [&quot;00:29&quot;, &quot;07:29&quot;],
+&quot;final&quot;: [&quot;&quot;],
+&quot;final_events&quot;: [{&quot;finish_reason&quot;: &quot;FinishReason.STOP&quot;, &quot;error_code&quot;: &quot;MODEL_RETURNED_NO_CONTENT&quot;, &quot;parts&quot;: []}]</code></pre>
+<p>The user sees no answer. The tools did their work.</p>
+<hr />
+<h4 id="step-9--retry-empty-turns">Step 9 — Retry Empty Turns</h4>
+<p>A subclass of ADK's <code>LiteLlm</code> collects the model's
+response and, when it holds no text and no tool call, asks again, up to
+twice:</p>
+<pre class="python"><code>class RetryEmptyLiteLlm(LiteLlm):
+    async def generate_content_async(self, llm_request, stream=False):
+        tries = 3 if os.environ.get(&quot;GEMMA_RETRY_EMPTY&quot;, &quot;1&quot;) == &quot;1&quot; else 1
+        for attempt in range(tries):
+            responses = [r async for r in super().generate_content_async(llm_request, stream=stream)]
+            parts = [p for r in responses if r.content and r.content.parts for p in r.content.parts]
+            if any((p.text or &quot;&quot;).strip() or p.function_call for p in parts) or attempt == tries - 1:
+                for r in responses:
+                    yield r
+                return</code></pre>
+<p>The sampling is random, so the same request asked again usually comes
+back with text:</p>
+<pre class="plaintext"><code>== e2b-retry: 199 of 200 passed, median 0.95 s per case
+   failures: wrong hour difference 1
+== e4b-retry: 175 of 200 passed, median 1.56 s per case
+   failures: no tool call 12, wrong hour difference 13</code></pre>
+<p>Empty replies went to 0 for both models. E2B moved from 190 to 199
+(Fisher's exact test, p = 0.0107). E4B's remaining failures are the hour
+difference and the weather case.</p>
+<hr />
+<h4 id="step-10--arithmetic-in-a-tool">Step 10 — Arithmetic in a
+Tool</h4>
+<p>With the retry on, E4B answered the difference question with a number
+every time, and stated 17 in 7 of 20. Its other answers:</p>
+<pre class="plaintext"><code>hour differences stated: {&#39;17&#39;: 7, &#39;5&#39;: 10, &#39;12&#39;: 1, &#39;16&#39;: 2} (expected 17)</code></pre>
+<p>One of the sessions that answered 5: the tools returned 07:38 in Los
+Angeles and 00:38 in Tokyo, and the reply was:</p>
+<pre class="plaintext"><code>Tokyo is 5 hours ahead of Los Angeles right now.</code></pre>
+<p>Getting 17 from those two clock times means seeing that Tokyo's 00:38
+falls on the next day. <code>get_time_difference</code> takes that step
+out of the model and computes the hours from the two time zones' UTC
+offsets:</p>
+<pre class="python"><code>def get_time_difference(city_a: str, city_b: str) -&gt; dict[str, Any]:
+    &quot;&quot;&quot;Returns how many hours city_a&#39;s clock is ahead of city_b&#39;s right now (negative if behind).&quot;&quot;&quot;
+    tz_a, tz_b = resolve_timezone(city_a), resolve_timezone(city_b)
+    ...
+    now = datetime.datetime.now(datetime.timezone.utc)
+    hours = (now.astimezone(ZoneInfo(tz_a)).utcoffset()
+             - now.astimezone(ZoneInfo(tz_b)).utcoffset()).total_seconds() / 3600
+    return {&quot;status&quot;: &quot;success&quot;, &quot;report&quot;: f&quot;{city_a} is {hours} hours ahead of {city_b}&quot;, &quot;hours_ahead&quot;: hours}</code></pre>
+<p>With it offered:</p>
+<pre class="plaintext"><code>== e2b-retry-difftool: 199 of 200 passed, median 0.91 s per case
+   hour differences stated: {&#39;17&#39;: 20} (expected 17)
+== e4b-retry-difftool: 186 of 200 passed, median 1.51 s per case
+   hour differences stated: {&#39;17&#39;: 19} (expected 17)</code></pre>
+<p>Every stated difference was 17. The one E4B session missing from the
+19 is an empty reply that survived both retries.</p>
+<hr />
+<h4 id="step-11--the-weather-case">Step 11 — The Weather Case</h4>
+<p>E4B's remaining failures are almost all on one question:</p>
+<pre class="plaintext"><code>== e4b-retry-difftool: 186 of 200 passed
+   city 20/20  alias 20/20  iana 19/20  weather 9/20  both 19/20  no-tool 20/20  unknown 20/20  follow-up 20/20  two-cities 20/20  difference 19/20
+   weather answered without calling the tool: 11, of which no weather given: 11</code></pre>
+<p>A typical reply:</p>
+<pre class="plaintext"><code>I&#39;m sorry, but I don&#39;t have access to live weather data. I can tell you the current time in Paris if you&#39;d like!</code></pre>
+<p>The instruction tells the model the weather tool has no live data,
+and E4B acts on that without calling the tool. The reply is correct for
+the user. The eval requires the call, because a weather tool with a real
+provider behind it would have the answer. Counted as passes, those 11
+sessions would put E4B at 197 of 200 (arithmetic on the counts above,
+not a separate run).</p>
+<hr />
+<h4 id="mag_right-tip-score-the-agent-from-its-events">🔎 Tip: Score the
+Agent From Its Events</h4>
+<pre class="python"><code>async for ev in runner.run_async(user_id=&quot;u&quot;, session_id=s.id, new_message=msg):
+    for fc in ev.get_function_calls() or []:
+        calls.append([fc.name, tz_of(fc.args), fc.args])  # tz_of resolves the city with the agent&#39;s resolve_timezone
+    for fr in ev.get_function_responses() or []:
+        rep_ = (fr.response or {}).get(&quot;report&quot;, &quot;&quot;)
+        m = re.search(r&quot;\d{4}-\d{2}-\d{2} (\d{2}):(\d{2})&quot;, rep_)
+        if m:
+            times.append(f&quot;{m.group(1)}:{m.group(2)}&quot;)</code></pre>
+<p>ADK's events record every tool call with its arguments and every tool
+result. Scoring from them answers "did it call the tool for the right
+city, and repeat the time the tool gave" exactly, by code, for every one
+of 1,200 sessions. Reading final replies alone would have counted E4B's
+weather answers as passes and missed which clock times the wrong
+differences came from.</p>
+<hr />
+<h4 id="compare-and-contrast">Compare and Contrast</h4>
+<p>Both models with both additions, 200 sessions each:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/adk-hello-world-gemma4-local/main/docs/medium/img/devto-adk-gemma4-local-table-3.png"
+alt="Table: Model, Passed, Median s per case, Card memory" /></p>
+<p>All six settings:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/adk-hello-world-gemma4-local/main/docs/medium/img/devto-adk-gemma4-local-table-4.png"
+alt="Table: Setting, E2B, E4B" /></p>
+<ul>
+<li><strong>E2B.</strong> 🟢 Scores higher in every setting (p =
+0.000796 with both additions). 🟢 0.91 s per case. 🟢 Half the card's
+memory. ⚠️ 6 empty replies in 200 without the retry.</li>
+<li><strong>E4B.</strong> 🟢 Fits a 4 GB card with a 32,768-token
+context. ❌ 20 empty replies in 200 without the retry. ⚠️ Skips the
+weather tool in 7 to 12 of 20 sessions.</li>
+</ul>
+<hr />
+<h4 id="so-which-one">So, Which One?</h4>
+<p>E2B. On this agent it answers right 199 times in 200, in 0.91 seconds
+at the median, and uses 1,755 MiB of a 4 GB card. E4B fits too and its
+weather replies are reasonable, but it trails E2B in every setting here
+and takes 1.51 seconds.</p>
+<p>Either way, keep both additions: the retry costs nothing when the
+model answers, and the time-difference tool turns the hardest question
+in the set into a lookup.</p>
+<hr />
+<h4 id="summary">Summary</h4>
+<p>The goal of this article was to run the ADK 2.x hello world agent on
+Gemma 4 from a 4 GB laptop GPU and measure how often it answers right.
+The key to the solution was llama.cpp's OpenAI-compatible server behind
+ADK's LiteLLM model, and an eval that scores every session from ADK's
+events. The results were:</p>
+<ul>
+<li>🟢 E2B answers right 199 times in 200 with a retry for empty turns
+and a <code>get_time_difference</code> tool; E4B 186.</li>
+<li>🟢 The retry removed every empty reply from E2B and all but 2 from
+E4B.</li>
+<li>❌ Without the tool, E4B stated the right hour difference in 7 to 9
+of 20 sessions and E2B in 17 to 19.</li>
+<li>🟢 With the tool, every stated difference was right.</li>
+<li>⚠️ E4B answers weather questions from the instruction without
+calling the tool in 7 to 12 of 20 sessions.</li>
+<li>🟢 E2B answers in 0.91 s at the median with 1,755 MiB in use.</li>
+</ul>
+<p>Scope: one GTX 1650 Ti Max-Q with 4 GB (driver 620.73.04) and an
+i7-10750H, llama.cpp <code>7182ef7</code>, ADK 2.16.0, LiteLLM 1.113.3,
+Python 3.14.7, on 2026-12-12. Gemma 4 E2B and E4B QAT Q4_0 GGUFs with
+their QAT drafters, one request at a time, thinking off, Gemma 4's
+sampling settings. Ten cases, 20 sampled sessions each per setting; the
+20 sessions of a case share its question, so the 200 are not fully
+independent and the Fisher tests are a guide. The agent runs on the
+local GPU only; there is no hosted deployment. Weather is never live in
+this agent, by design.</p>
+<p>The strategy for running the ADK hello world on Gemma 4 from a 4 GB
+local GPU was validated with an incremental step by step approach.</p>
+<hr />
+<h4 id="references">References</h4>
+<ul>
+<li><a
+href="https://github.com/xbill9/adk-hello-world-gemma4-local">adk-hello-world-gemma4-local
+on GitHub</a></li>
+<li><a
+href="https://github.com/xbill9/adk-hello-world-gemma4-local/blob/main/results/RESULTS.md">The
+full results: results/RESULTS.md</a></li>
+<li><a href="https://github.com/xbill9/adk-hello-world">ADK 2.x hello
+world</a></li>
+<li><a href="https://google.github.io/adk-docs/">Agent Development
+Kit</a></li>
+<li><a
+href="https://huggingface.co/xbill9/gemma-4-E2B-it-qat-q4_0-exact-gguf">Exact
+Q4_0 Gemma 4 E2B GGUF on Hugging Face</a></li>
+<li><a
+href="https://huggingface.co/xbill9/gemma-4-E4B-it-qat-q4_0-exact-gguf">Exact
+Q4_0 Gemma 4 E4B GGUF on Hugging Face</a></li>
+<li><a href="https://github.com/xbill9/gemma4-dev">gemma4-dev: the 1650
+Ti rigs</a></li>
+<li><a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a></li>
+<li><a href="https://github.com/BerriAI/litellm">LiteLLM</a></li>
+</ul>
+<p>Hope you enjoyed it!</p>
+</body>
+</html>
