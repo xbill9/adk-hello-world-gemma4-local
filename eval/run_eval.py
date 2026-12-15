@@ -210,7 +210,8 @@ async def main():
     out, reps = sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 20
     done = set()
     if os.path.exists(out):
-        done = {(r["case"], r["rep"]) for r in map(json.loads, open(out))}
+        with open(out) as fh:
+            done = {(r["case"], r["rep"]) for r in map(json.loads, fh)}
     with open(out, "a") as f:
         for rep in range(reps):
             for c in CASES:

@@ -2,3 +2,4 @@ google-adk>=2.16.0
 litellm>=1.113.3
 scipy
 ruff
+pillow  # docs/make_cover.py only

@@ -40,7 +40,8 @@ def main():
             )
         )
     ):
-        R = [json.loads(line) for line in open(f)]
+        with open(f) as fh:
+            R = [json.loads(line) for line in fh]
         name = os.path.basename(f)[:-6]
         cases = list(dict.fromkeys(r["case"] for r in R))
         n = collections.Counter(r["case"] for r in R)
